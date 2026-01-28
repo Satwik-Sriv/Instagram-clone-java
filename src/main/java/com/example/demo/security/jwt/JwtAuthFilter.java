@@ -29,22 +29,28 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                                     HttpServletResponse res,
                                     FilterChain chain)
             throws ServletException, IOException{
+        System.out.println("JWT FILTER RUNNING");
         String token = extract(req);
+        System.out.println("TOKEN = " + token);
 
         if(token != null){
             try {
                 Claims claims = jwtService.parse(token);
+                System.out.println("CLAIMS = " + claims);
                 User user = new User();
                 user.setId(UUID.fromString(claims.getSubject()));
                 user.setEmail(claims.get("email", String.class));
                 user.setName(claims.get("username", String.class));
 
                 SecurityUser principal = new SecurityUser(user);
+                System.out.println("AUTH = " + principal);
 
                 UsernamePasswordAuthenticationToken auth = new UsernamePasswordAuthenticationToken(principal, null, principal.getAuthorities());
 
                 SecurityContextHolder.getContext().setAuthentication(auth);
-            } catch (Exception ignored) {
+                System.out.println("SECURITY CONTEXT SET");
+            } catch (Exception ex) {
+                ex.printStackTrace();
             }
         }
 

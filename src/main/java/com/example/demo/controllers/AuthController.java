@@ -1,15 +1,15 @@
 package com.example.demo.controllers;
 
 import com.example.demo.DTOs.requestDTOs.UserRequest;
+import com.example.demo.DTOs.responseDTOs.UserResponse;
+import com.example.demo.security.SecurityUser;
 import com.example.demo.services.AuthService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/auth")
@@ -23,7 +23,7 @@ public class AuthController {
         String token = authService.register(userRequest);
 
         ResponseCookie cookie = ResponseCookie.from("token", token)
-                .httpOnly(true)
+                .httpOnly(false)
                 .path("/")
                 .sameSite("Strict")
                 .maxAge(3600)
@@ -33,4 +33,5 @@ public class AuthController {
                 .header(HttpHeaders.SET_COOKIE, cookie.toString())
                 .body("Registered and logged in");
     }
+
 }
